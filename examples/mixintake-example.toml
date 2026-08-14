@@ -1,0 +1,40 @@
+[job]
+title = "Example mix intake"
+client = "Example Client"
+project = "Example Project"
+service = "mixing" # mixing, mastering, or mix-and-master
+requirements_basis = "Client- and engineer-declared intake brief."
+
+[[sources]]
+id = "stems"
+position = 1
+label = "Declared consolidated stems"
+required = true
+state = "received" # missing, received, or not-needed
+request = "One consolidated stem set from the agreed session start."
+notes = "Receipt is declared here; inspect actual files separately."
+
+[[sources]]
+id = "mix-notes"
+position = 2
+label = "Declared mix notes"
+required = false
+state = "received"
+request = "A short creative-priority note."
+notes = "Optional human context."
+
+[[deliverables]]
+id = "mix-print"
+position = 1
+label = "Declared stereo mix print"
+format_description = "Artist-declared delivery format."
+state = "confirmed" # proposed, confirmed, or not-needed
+notes = "Confirm exact technical requirements directly with the client."
+
+[[deliverables]]
+id = "instrumental"
+position = 2
+label = "Declared instrumental print"
+format_description = "Artist-declared delivery format."
+state = "not-needed"
+notes = "No instrumental was declared for this fictional example."
