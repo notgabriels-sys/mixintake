@@ -57,7 +57,7 @@ def test_check_reports_a_declared_intake_without_creating_a_brief(tmp_path, caps
 
 
 def test_build_writes_a_new_portable_mix_intake_bundle(tmp_path, capsys) -> None:
-    """Build must produce the declared client brief, checklist CSV, and manifest."""
+    """Build must produce Markdown/HTML declared briefs, a checklist CSV, and a manifest."""
     plan_path = write_plan(tmp_path)
     output_dir = tmp_path / "mix-intake"
 
@@ -67,10 +67,14 @@ def test_build_writes_a_new_portable_mix_intake_bundle(tmp_path, capsys) -> None
     assert exit_code == 0
     assert "Wrote declared mix intake bundle" in captured.out
     assert sorted(path.name for path in output_dir.iterdir()) == [
+        "MIX_INTAKE_BRIEF.html",
         "MIX_INTAKE_BRIEF.md",
         "intake-checklist.csv",
         "manifest.json",
     ]
+    assert "DECLARED INTAKE REVIEW — NOT SENT" in (output_dir / "MIX_INTAKE_BRIEF.html").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_check_returns_attention_status_when_required_inputs_or_scope_are_open(

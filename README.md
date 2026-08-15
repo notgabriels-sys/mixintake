@@ -1,8 +1,9 @@
 # Mixintake
 
 Mixintake turns a human-authored TOML plan into a concise mix/mastering intake
-brief: a readable Markdown statement of declared scope, a checklist CSV, and a
-path-free manifest with hashes for the two generated files.
+brief: a readable Markdown statement of declared scope, a browser-review page,
+a checklist CSV, and a path-free manifest with hashes for the three generated
+content files.
 
 It is an intake-coordination tool, not a file receiver, audio checker, or
 contract system. It does **not** access or receive client files, open a DAW,
@@ -17,10 +18,11 @@ or master, deliver assets, or establish approval.
 - Keeps required source requests separate from optional context.
 - Makes missing required sources and proposed deliverables visible at the top
   of the intake brief.
-- Renders `MIX_INTAKE_BRIEF.md` and an `intake-checklist.csv` suitable for a
-  spreadsheet or email draft.
-- Writes a path-free `manifest.json` with SHA-256 and byte counts for the two
-  generated brief files.
+- Renders `MIX_INTAKE_BRIEF.md`, a self-contained `MIX_INTAKE_BRIEF.html`, and
+  an `intake-checklist.csv` suitable for source review, a browser review, or a
+  spreadsheet/email draft.
+- Writes a path-free `manifest.json` with SHA-256 and byte counts for the three
+  generated content files.
 - Refuses to overwrite an existing output folder.
 
 ## What `declared` means
@@ -66,10 +68,16 @@ of replacing a prior intake packet.
 
 ```text
 mix-intake/
+├── MIX_INTAKE_BRIEF.html
 ├── MIX_INTAKE_BRIEF.md
 ├── intake-checklist.csv
 └── manifest.json
 ```
+
+Open `MIX_INTAKE_BRIEF.html` locally when a clean visual review or print layout
+is useful. Any browser print/PDF action is initiated by you; Mixintake does not
+generate a PDF, open a browser, send a brief, receive source files, or establish
+source receipt, agreement, delivery, or approval.
 
 The manifest includes only declared job context, unresolved declaration IDs,
 and generated-artifact hashes/byte counts. It deliberately contains no local
