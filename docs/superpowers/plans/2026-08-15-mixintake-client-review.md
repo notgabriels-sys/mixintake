@@ -66,7 +66,7 @@ non-overwriting behavior.
 1. Run `pytest -q`, `ruff check src tests`, `ruff format --check src tests`, and
    `python -m compileall -q src` in an isolated environment.
 2. Build sdist/wheel, install the wheel in a fresh environment, run the fictional CLI example,
-   and verify that its expected follow-up exit code remains `2`, that there are three hashed
+   and verify that its settled-declaration exit code remains `0`, that there are three hashed
    artifacts, and that no local path appears in the manifest.
 3. Run `git diff --check` and a focused security diff review of escaping, static HTML resources,
    fixed artifact paths, and no-receipt/no-external-action boundaries.
