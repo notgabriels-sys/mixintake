@@ -40,6 +40,7 @@ python -m pip install .
 
 mixintake check examples/mixintake-example.toml
 mixintake build examples/mixintake-example.toml --output ./mix-intake
+mixintake followup examples/mixintake-example.toml
 ```
 
 The example is completely fictional. Copy it to a new TOML file and replace
@@ -51,6 +52,7 @@ artist, project, source-file, or delivery data.
 ```text
 mixintake check INTAKE.toml
 mixintake build INTAKE.toml --output NEW_DIRECTORY
+mixintake followup INTAKE.toml [--output FOLLOWUP.txt]
 ```
 
 `check` is read-only. `build` creates one new review folder and fails instead
@@ -61,6 +63,8 @@ of replacing a prior intake packet.
 | `0` | Every required source and deliverable has a declared settled state; no actual receipt/agreement/delivery is verified. |
 | `2` | The plan parsed, but a required source is `missing` or a deliverable is `proposed`. |
 | `1` | The TOML is invalid, unreadable, or a new intake bundle could not be written. |
+
+For `followup`, exit code `0` means no follow-up declarations are currently pending, while `2` means unresolved items remain. |
 
 ## Output bundle
 
