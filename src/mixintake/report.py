@@ -147,6 +147,61 @@ def render_csv(plan: IntakePlan) -> str:
     return buffer.getvalue()
 
 
+def render_followup(plan: IntakePlan, assessment: Assessment) -> str:
+    """Render a plain-text follow-up draft for unresolved declarations.
+
+    The output is declaration-driven and does not include any file/approval truth.
+    """
+    boundary = FOLLOW_UP_BOUNDARY if assessment.status == "needs-follow-up" else DECLARED_BOUNDARY
+    lines = [
+        f"Mix intake follow-up draft: {plan.job.title}",
+        "",
+        f"Client: {plan.job.client}",
+        f"Project: {plan.job.project}",
+        f"Service: {plan.job.service}",
+        f"Boundary: {boundary}",
+        "",
+        f"Declared status: {assessment.status}",
+        "",
+    ]
+
+    if not assessment.missing_required_source_ids and not assessment.proposed_deliverable_ids:
+        lines.append("No follow-up declarations are currently pending.")
+        return "\n".join(lines) + "\n"
+
+    if assessment.missing_required_source_ids:
+        lines.extend(["Missing required declared sources:"])
+        sources_by_id = {source.id: source for source in plan.sources}
+        for source_id in assessment.missing_required_source_ids:
+            source = sources_by_id[source_id]
+            lines.append(f"- {source.id}: {source.label} (request: {source.request})")
+            if source.notes:
+                lines.append(f"  Notes: {source.notes}")
+
+    if assessment.proposed_deliverable_ids:
+        if assessment.missing_required_source_ids:
+            lines.append("")
+        lines.extend(["Proposed declared deliverables:"])
+        deliverables_by_id = {deliverable.id: deliverable for deliverable in plan.deliverables}
+        for deliverable_id in assessment.proposed_deliverable_ids:
+            deliverable = deliverables_by_id[deliverable_id]
+            lines.append(
+                f"- {deliverable.id}: {deliverable.label} "
+                f"(format: {deliverable.format_description})"
+            )
+            if deliverable.notes:
+                lines.append(f"  Notes: {deliverable.notes}")
+
+    lines.extend(
+        [
+            "",
+            "Reply with the missing source declarations and confirmation for each proposed",
+            "scope item before build can move to a declared status.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
 def artifact_record(content: str) -> dict[str, int | str]:
     """Describe a generated text artifact without including its local output location."""
     encoded = content.encode("utf-8")

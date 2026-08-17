@@ -88,6 +88,32 @@ def test_check_returns_attention_status_when_required_inputs_or_scope_are_open(
     assert "Proposed declared deliverables: mix-print" in captured.out
 
 
+def test_followup_prints_declared_next_actions_to_stdout(tmp_path, capsys) -> None:
+    """Follow-up should surface only unresolved declarations and preserve status semantics."""
+    plan_path = write_plan(tmp_path, source_state="missing", deliverable_state="proposed")
+
+    exit_code = main(["followup", str(plan_path)])
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "Missing required declared sources:" in captured.out
+    assert "Proposed declared deliverables:" in captured.out
+    assert "No follow-up declarations are currently pending." not in captured.out
+
+
+def test_followup_writes_a_draft_file_when_requested(tmp_path, capsys) -> None:
+    """A follow-up draft file should be write-only and declaration-driven."""
+    plan_path = write_plan(tmp_path, source_state="missing", deliverable_state="proposed")
+    followup_file = tmp_path / "followup.txt"
+
+    exit_code = main(["followup", str(plan_path), "--output", str(followup_file)])
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert followup_file.read_text(encoding="utf-8")
+    assert "Wrote mixintake follow-up draft" in captured.out
+
+
 def test_cli_reports_an_invalid_intake_without_a_traceback(tmp_path, capsys) -> None:
     """Human-editable declaration errors should yield one concise command-line error."""
     plan_path = write_plan(tmp_path, source_state="uploaded")

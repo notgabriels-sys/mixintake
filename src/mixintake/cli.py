@@ -7,7 +7,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from mixintake.config import IntakePlan, load_plan
-from mixintake.report import DECLARED_BOUNDARY, FOLLOW_UP_BOUNDARY, write_bundle
+from mixintake.report import (
+    DECLARED_BOUNDARY,
+    FOLLOW_UP_BOUNDARY,
+    render_followup,
+    write_bundle,
+)
 from mixintake.service import Assessment, assess
 
 
@@ -36,6 +41,19 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         required=True,
         help="new output directory for Markdown, CSV, and manifest",
+    )
+
+    followup = subcommands.add_parser(
+        "followup",
+        help="write a declared follow-up draft for unresolved sources and deliverables",
+    )
+    followup.add_argument("plan", type=Path, help="path to a mix-intake TOML file")
+    followup.add_argument(
+        "--output",
+        "-o",
+        type=Path,
+        default=None,
+        help="optional output file path for the follow-up draft",
     )
     return parser
 
@@ -85,6 +103,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     assessment = assess(plan)
     if arguments.command == "check":
         print(render_status(plan, assessment))
+        return status_code(assessment)
+
+    if arguments.command == "followup":
+        draft = render_followup(plan, assessment)
+        if arguments.output is None:
+            print(draft)
+            return status_code(assessment)
+
+        try:
+            if arguments.output.exists():
+                raise FileExistsError(
+                    f"refusing to overwrite existing follow-up draft: {arguments.output}"
+                )
+            arguments.output.write_text(draft, encoding="utf-8")
+        except OSError as error:
+            print(f"mixintake: unable to write follow-up draft: {error}", file=sys.stderr)
+            return 1
+        print(f"Wrote mixintake follow-up draft: {arguments.output}")
         return status_code(assessment)
 
     try:

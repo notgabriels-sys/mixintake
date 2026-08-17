@@ -72,6 +72,60 @@ def test_render_csv_makes_source_and_deliverable_checklists_spreadsheet_ready() 
     assert "deliverable,mix-print,1,Declared stereo mix print,,proposed," in content
 
 
+def test_render_followup_drafts_only_unresolved_items() -> None:
+    """Follow-up text must focus on unresolved input and scope declarations."""
+    plan = example_plan()
+
+    content = report.render_followup(plan, service.assess(plan))
+
+    assert "Mix intake follow-up draft: Example mix intake" in content
+    assert "Missing required declared sources:" in content
+    assert "Proposed declared deliverables:" in content
+    assert "- stems:" in content
+    assert "- mix-print:" in content
+    assert "No follow-up declarations are currently pending." not in content
+
+
+def test_render_followup_marks_declared_state_as_done() -> None:
+    """A zero-follow-up intake should explicitly say no follow-up is needed."""
+    plan = config.IntakePlan(
+        job=config.Job(
+            title="Example mix intake",
+            client="Example Client",
+            project="Example Project",
+            service="mixing",
+            requirements_basis="Client- and engineer-declared intake brief.",
+        ),
+        sources=(
+            config.Source(
+                id="stems",
+                position=1,
+                label="Declared consolidated stems",
+                required=True,
+                state="received",
+                request="One consolidated stem set from the agreed session start.",
+                notes="",
+            ),
+        ),
+        deliverables=(
+            config.Deliverable(
+                id="mix-print",
+                position=1,
+                label="Declared stereo mix print",
+                format_description="Artist- and engineer-declared delivery format.",
+                state="confirmed",
+                notes="",
+            ),
+        ),
+    )
+
+    content = report.render_followup(plan, service.assess(plan))
+
+    assert "No follow-up declarations are currently pending." in content
+    assert "Missing required declared sources" not in content
+    assert "Proposed declared deliverables" not in content
+
+
 def test_write_bundle_creates_a_portable_intake_brief_without_local_paths(
     tmp_path,
 ) -> None:
